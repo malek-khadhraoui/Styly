@@ -1,0 +1,50 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Commande
+confirmée{% endblock %} {% block content %}
+<section
+  style="
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 20px;
+  "
+>
+  <div
+    style="
+      max-width: 520px;
+      background: white;
+      border-radius: 24px;
+      padding: 48px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    "
+  >
+    <h1
+      style="
+        font-family: var(--font-display);
+        font-size: 34px;
+        font-weight: 300;
+        font-style: italic;
+        color: var(--blue-dark);
+        margin-bottom: 18px;
+      "
+    >
+      Merci pour votre commande ✨
+    </h1>
+
+    <p
+      style="
+        font-size: 15px;
+        color: var(--text-mid);
+        line-height: 1.7;
+        margin-bottom: 32px;
+      "
+    >
+      Notre équipe vous contactera très prochainement par téléphone pour
+      confirmer les détails et la livraison.
+    </p>
+
+    <a href="{% url 'home' %}" class="hero-cta"> Retour à la boutique </a>
+  </div>
+</section>
+{% endblock %}

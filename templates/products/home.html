@@ -1,0 +1,259 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-logo-wrap">
+      <img
+        src="{% static 'images/logo (3).png' %}"
+        alt="Styly"
+        class="hero-logo-img"
+      />
+    </div>
+
+    <h1>La mode qui <em>vous</em> ressemble</h1>
+
+    <p>
+      Découvrez des pièces soigneusement sélectionnées pour sublimer votre style
+      au quotidien.
+    </p>
+
+    <a href="#best-sellers" class="hero-cta">
+      Explorer la boutique <i class="fas fa-arrow-down"></i>
+    </a>
+  </div>
+
+  <div class="scroll-hint">Défiler</div>
+</section>
+
+<!-- BEST SELLER HERO -->
+{% if best_seller_slides %}
+<section class="best-seller-carousel hero-style" id="best-sellers">
+  <div class="best-seller-header">
+    <span class="section-eyebrow">Sélection phare</span>
+    <h3>Nos Best Sellers</h3>
+  </div>
+
+  <div class="best-seller-track-container">
+    <div class="best-seller-track" id="bestSellerTrack">
+      {% for slide in best_seller_slides %}
+      <div class="best-seller-slide">
+        <div class="best-seller-image">
+          <img
+            src="{{ slide.product.image.url }}"
+            alt="{{ slide.product.name }}"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button class="carousel-btn best-seller-prev" onclick="moveBestSeller(-1)">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <button class="carousel-btn best-seller-next" onclick="moveBestSeller(1)">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+
+  <div class="best-seller-dots" id="bestSellerDots"></div>
+</section>
+{% endif %}
+
+<!-- CLIENT SATISFACTION -->
+{% if carousel_images %}
+<section class="carousel-section">
+  <div class="carousel-track" id="carouselTrack">
+    {% for slide in carousel_images %}
+    <div class="carousel-slide">
+      <img src="{{ slide.image.url }}" alt="{{ slide.caption }}" />
+      {% if slide.caption %}
+      <div class="carousel-caption">{{ slide.caption }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <button class="carousel-btn carousel-prev" onclick="moveCarousel(-1)">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <button class="carousel-btn carousel-next" onclick="moveCarousel(1)">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+
+  <div class="carousel-dots" id="carouselDots">
+    {% for slide in carousel_images %}
+    <span class="carousel-dot"></span>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-header">
+    <span class="section-eyebrow">Notre sélection</span>
+    <h2>Nos articles</h2>
+  </div>
+
+  <div class="category-filter">
+    <a
+      href="{% url 'home' %}"
+      class="filter-btn {% if not selected_category %}active{% endif %}"
+      >Tout</a
+    >
+    {% for cat in categories %}
+    <a
+      href="?category={{ cat.slug }}"
+      class="filter-btn {% if selected_category == cat.slug %}active{% endif %}"
+      >{{ cat.name }}</a
+    >
+    {% endfor %}
+  </div>
+
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card {% if product.is_sold_out %}sold-out{% endif %}">
+      <a href="{% url 'product_detail' product.slug %}">
+        <div class="product-image-wrap">
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+          {% if product.is_sold_out %}
+          <span class="sold-out-badge">Épuisé</span>
+          {% endif %}
+        </div>
+      </a>
+      <div class="product-info">
+        <p class="product-category">{{ product.category.name }}</p>
+        <h3 class="product-name">
+          <a href="{% url 'product_detail' product.slug %}"
+            >{{ product.name }}</a
+          >
+        </h3>
+        <p class="product-price">{{ product.price }} <span>TND</span></p>
+
+        {% if product.is_sold_out %}
+        <button class="btn-add-cart" disabled>Épuisé</button>
+        {% else %}
+        <button class="btn-add-cart" data-product-id="{{ product.id }}">
+          Ajouter au panier
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %} {% block extra_js %}
+<script>
+  // Client Satisfaction Carousel
+  (function () {
+    const track = document.getElementById("carouselTrack");
+    const slides = document.querySelectorAll(".carousel-slide");
+    const dots = document.querySelectorAll("#carouselDots .carousel-dot");
+    const section = document.querySelector(".carousel-section");
+
+    if (track && slides.length) {
+      let currentIndex = 0;
+      let autoInterval;
+
+      function updateCarousel() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === currentIndex);
+        });
+      }
+
+      window.moveCarousel = function (direction) {
+        currentIndex =
+          (currentIndex + direction + slides.length) % slides.length;
+        updateCarousel();
+        resetAutoPlay();
+      };
+
+      function resetAutoPlay() {
+        if (autoInterval) clearInterval(autoInterval);
+        if (slides.length > 1) {
+          autoInterval = setInterval(() => window.moveCarousel(1), 5000);
+        }
+      }
+
+      if (slides.length > 1) {
+        resetAutoPlay();
+        if (section) {
+          section.addEventListener("mouseenter", () =>
+            clearInterval(autoInterval),
+          );
+          section.addEventListener("mouseleave", resetAutoPlay);
+        }
+      }
+
+      updateCarousel();
+    }
+  })();
+
+  // Best Seller Carousel
+  (function () {
+    const track = document.getElementById("bestSellerTrack");
+    const slides = document.querySelectorAll(".best-seller-slide");
+    const dotsContainer = document.getElementById("bestSellerDots");
+    const section = document.querySelector(".best-seller-carousel");
+
+    if (track && slides.length && dotsContainer) {
+      let currentIndex = 0;
+      let autoInterval;
+
+      // Create dots
+      slides.forEach((_, i) => {
+        const dot = document.createElement("span");
+        dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = document.querySelectorAll("#bestSellerDots .carousel-dot");
+
+      function updateCarousel() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("active", i === currentIndex);
+        });
+      }
+
+      function goToSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+        updateCarousel();
+        resetAutoPlay();
+      }
+
+      window.moveBestSeller = function (direction) {
+        goToSlide(currentIndex + direction);
+      };
+
+      function resetAutoPlay() {
+        if (autoInterval) clearInterval(autoInterval);
+        if (slides.length > 1) {
+          autoInterval = setInterval(() => window.moveBestSeller(1), 5000);
+        }
+      }
+
+      if (slides.length > 1) {
+        resetAutoPlay();
+        if (section) {
+          section.addEventListener("mouseenter", () =>
+            clearInterval(autoInterval),
+          );
+          section.addEventListener("mouseleave", resetAutoPlay);
+        }
+      }
+
+      updateCarousel();
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %} {% block title %}— Finaliser la commande{% endblock %}
+{% block content %}
+<section class="checkout-page">
+  <h1>Finaliser la commande</h1>
+  <p class="checkout-subtitle">Renseignez vos coordonnées pour la livraison</p>
+
+  <div class="checkout-layout">
+    <!-- FORM -->
+    <div>
+      <form method="post" class="checkout-form-card">
+        {% csrf_token %}
+
+        <div class="checkout-section-label">Vos coordonnées</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input
+              type="text"
+              name="full_name"
+              required
+              placeholder="Votre nom complet"
+            />
+          </div>
+          <div class="form-group">
+            <label>Numéro de téléphone</label>
+            <input
+              type="tel"
+              name="phone"
+              required
+              placeholder="Ex: 06 12 34 56 78"
+            />
+          </div>
+        </div>
+
+        <div class="checkout-divider"></div>
+        <div class="checkout-section-label">Adresse de livraison</div>
+
+        <div class="form-group">
+          <label>Gouvernorat</label>
+          <select name="wilaya" required>
+            <option value="">Sélectionner votre gouvernorat</option>
+            <option value="Tunis">Tunis</option>
+            <option value="Ariana">Ariana</option>
+            <option value="Ben Arous">Ben Arous</option>
+            <option value="Manouba">Manouba</option>
+            <option value="Nabeul">Nabeul</option>
+            <option value="Zaghouan">Zaghouan</option>
+            <option value="Bizerte">Bizerte</option>
+            <option value="Béja">Béja</option>
+            <option value="Jendouba">Jendouba</option>
+            <option value="Kef">Kef</option>
+            <option value="Siliana">Siliana</option>
+            <option value="Sousse">Sousse</option>
+            <option value="Monastir">Monastir</option>
+            <option value="Mahdia">Mahdia</option>
+            <option value="Sfax">Sfax</option>
+            <option value="Kairouan">Kairouan</option>
+            <option value="Kasserine">Kasserine</option>
+            <option value="Sidi Bouzid">Sidi Bouzid</option>
+            <option value="Gabès">Gabès</option>
+            <option value="Medenine">Medenine</option>
+            <option value="Tataouine">Tataouine</option>
+            <option value="Gafsa">Gafsa</option>
+            <option value="Tozeur">Tozeur</option>
+            <option value="Kébili">Kébili</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Adresse complète</label>
+          <textarea
+            name="address"
+            rows="3"
+            required
+            placeholder="Rue, quartier, commune…"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Note (optionnel)</label>
+          <textarea
+            name="note"
+            rows="2"
+            placeholder="Instructions particulières…"
+          ></textarea>
+        </div>
+
+        <div class="checkout-trust">
+          <div class="trust-item">
+            <i class="fas fa-lock"></i> Données sécurisées
+          </div>
+          <div class="trust-item">
+            <i class="fas fa-phone"></i> Confirmation par appel
+          </div>
+        </div>
+
+        <button type="submit" class="btn-place-order">
+          <i class="fas fa-check"></i> Confirmer la commande
+        </button>
+      </form>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div>
+      <div class="checkout-section-label">Votre commande</div>
+      <div class="checkout-summary-card">
+        {% if cart_items %}
+        <div class="checkout-sum-items">
+          {% for item in cart_items %} {% for v in item.variants %}
+          <div class="checkout-sum-item">
+            <img
+              src="{{ item.product.image.url }}"
+              alt="{{ item.product.name }}"
+              class="checkout-sum-thumb"
+            />
+            <div>
+              <div class="checkout-sum-name">{{ item.product.name }}</div>
+              <div class="checkout-sum-meta">
+                × {{ v.quantity }} {% if v.color %} · {{ v.color.color_name }}
+                {% endif %}
+              </div>
+            </div>
+            <div class="checkout-sum-price">{{ item.product.price }} TND</div>
+          </div>
+          {% endfor %} {% endfor %}
+        </div>
+        <div class="checkout-sum-divider"></div>
+        {% endif %}
+
+        <div class="checkout-sum-row">
+          <span>Sous-total</span>
+          <span>{{ cart_total|floatformat:2 }} TND</span>
+        </div>
+        <div class="checkout-sum-row">
+          <span>Livraison</span>
+          <span style="color: var(--tan)">À confirmer</span>
+        </div>
+        <div class="checkout-sum-divider"></div>
+        <div class="checkout-sum-total">
+          <span>Total</span>
+          <span>{{ cart_total|floatformat:2 }} TND</span>
+        </div>
+
+        <div class="checkout-sum-note">
+          <i
+            class="fas fa-phone"
+            style="font-size: 12px; margin-top: 2px; flex-shrink: 0"
+          ></i>
+          <span
+            >Notre équipe vous contactera par téléphone pour confirmer la
+            commande et la livraison.</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

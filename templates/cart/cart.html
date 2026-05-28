@@ -1,0 +1,174 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<div class="cart-page">
+  <div class="cart-page-header">
+    <h1>Mon panier</h1>
+    {% if cart_items %}
+    <span class="cart-count-badge"
+      >{{ cart_count }} article{{ cart_count|pluralize }}</span
+    >
+    {% endif %}
+  </div>
+
+  {% if cart_items %}
+  <div class="cart-layout">
+    <!-- ITEMS -->
+    <div>
+      <div class="cart-section-label">Articles</div>
+      <div class="cart-items">
+        {% for item in cart_items %}
+        <div class="cart-item">
+          <img
+            src="{{ item.product.image.url }}"
+            alt="{{ item.product.name }}"
+            class="cart-item-image"
+          />
+
+          <div>
+            <div class="cart-item-name">{{ item.product.name }}</div>
+
+            {% for v in item.variants %}
+            <div style="margin-bottom: 12px">
+              <div class="cart-item-color-row">
+                {% if v.color.color_code %}
+                <span
+                  class="cart-color-dot"
+                  style="background: {{ v.color.color_code }};"
+                ></span>
+                {% endif %} {{ v.color.color_name }}
+              </div>
+              <div class="cart-item-controls">
+                {% if v.quantity > 1 %}
+                <button
+                  class="qty-btn"
+                  data-key="{{ v.key }}"
+                  data-action="decrease"
+                >
+                  −
+                </button>
+                {% else %}
+                <button
+                  class="qty-btn"
+                  data-key="{{ v.key }}"
+                  data-action="decrease"
+                  style="opacity: 0.3; pointer-events: none"
+                >
+                  −
+                </button>
+                {% endif %}
+                <span class="qty-display">{{ v.quantity }}</span>
+                <button
+                  class="qty-btn"
+                  data-key="{{ v.key }}"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="cart-item-right">
+            <div class="cart-item-price">{{ item.product.price }} TND</div>
+            {% for v in item.variants %}
+            <button class="cart-item-remove" data-key="{{ v.key }}">
+              Retirer
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div>
+      <div class="cart-section-label">Récapitulatif</div>
+      <div class="cart-summary">
+        <div class="summary-line">
+          <span>Articles ({{ cart_count }})</span>
+          <span id="cart-total">{{ cart_total|floatformat:2 }} TND</span>
+        </div>
+        <div class="summary-line">
+          <span>Livraison</span>
+          <span style="color: var(--tan)">À confirmer</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-line total">
+          <span>Total</span>
+          <span id="cart-total-final">{{ cart_total|floatformat:2 }} TND</span>
+        </div>
+        <div class="summary-note">
+          <i
+            class="fas fa-phone"
+            style="font-size: 12px; margin-top: 2px; flex-shrink: 0"
+          ></i>
+          <span
+            >Vous serez contacté(e) par téléphone pour confirmer votre
+            commande.</span
+          >
+        </div>
+        <a href="{% url 'checkout' %}" class="btn-checkout">
+          Passer la commande <i class="fas fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'home' %}" class="cart-continue"
+          >← Continuer mes achats</a
+        >
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="cart-empty">
+    <i class="fas fa-bag-shopping"></i>
+    <h2>Votre panier est vide</h2>
+    <p>Ajoutez des articles depuis notre boutique.</p>
+    <a href="{% url 'home' %}" class="hero-cta">Voir la boutique</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  document.querySelectorAll(".qty-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.key;
+      const action = btn.dataset.action;
+      const controls = btn.closest(".cart-item-controls");
+      const display = controls.querySelector(".qty-display");
+      const decreaseBtn = controls.querySelector("[data-action='decrease']");
+      let qty = parseInt(display.textContent);
+
+      if (action === "increase") qty++;
+      if (action === "decrease" && qty > 1) qty--;
+
+      const formData = new FormData();
+      formData.append("quantity", qty);
+
+      const res = await fetch(`/cart/update/${key}/`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+
+      display.textContent = qty;
+
+      // enable/disable the minus button based on new qty
+      if (qty <= 1) {
+        decreaseBtn.style.opacity = "0.3";
+        decreaseBtn.style.pointerEvents = "none";
+      } else {
+        decreaseBtn.style.opacity = "1";
+        decreaseBtn.style.pointerEvents = "auto";
+      }
+
+      document.getElementById("cart-total").textContent =
+        data.cart_total + " TND";
+      document.getElementById("cart-total-final").textContent =
+        data.cart_total + " TND";
+
+      const badge = document.getElementById("cartCount");
+      if (badge) badge.textContent = data.cart_count;
+    });
+  });
+</script>
+{% endblock %}

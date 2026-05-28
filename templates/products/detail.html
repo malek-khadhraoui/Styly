@@ -1,0 +1,276 @@
+{% extends 'base.html' %} {% load static %} {% block title %}— {{ product.name
+}}{% endblock %} {% block content %}
+<section
+  style="
+    min-height: 100vh;
+    padding: 110px 40px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  "
+>
+  <a
+    href="{% url 'home' %}"
+    style="
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 40px;
+      transition: var(--transition);
+    "
+  >
+    <i class="fas fa-arrow-left"></i> Retour
+  </a>
+
+  <div
+    style="
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    "
+  >
+    <!-- Image -->
+    <div
+      style="
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        aspect-ratio: 3/4;
+        background: var(--cream-dark);
+        position: relative;
+      "
+    >
+      {% if product.is_sold_out %}
+      <div class="sold-out-icon">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      {% endif %} {% if product.image %}
+      <img
+        src="{{ product.image.url }}"
+        alt="{{ product.name }}"
+        style="width: 100%; height: 100%; object-fit: cover; {% if product.is_sold_out %}opacity: 0.7;{% endif %}"
+      />
+      {% endif %}
+    </div>
+
+    <!-- Info -->
+    <div style="padding-top: 20px">
+      {% if product.category %}
+      <p
+        style="
+          font-size: 11px;
+          letter-spacing: 3px;
+          text-transform: uppercase;
+          color: var(--tan);
+          margin-bottom: 12px;
+        "
+      >
+        {{ product.category.name }}
+      </p>
+      {% endif %}
+
+      <h1
+        style="
+          font-family: var(--font-serif);
+          font-size: clamp(28px, 4vw, 42px);
+          font-weight: 400;
+          color: var(--blue-dark);
+          line-height: 1.2;
+          margin-bottom: 20px;
+        "
+      >
+        {{ product.name }}
+      </h1>
+
+      <p
+        style="
+          font-size: 26px;
+          font-weight: 600;
+          color: var(--text-dark);
+          margin-bottom: 24px;
+        "
+      >
+        {{ product.price }}
+        <span
+          style="font-size: 14px; font-weight: 400; color: var(--text-light)"
+          >TND</span
+        >
+      </p>
+
+      {% if product.description %}
+      <p
+        style="
+          font-size: 15px;
+          line-height: 1.8;
+          color: var(--text-mid);
+          margin-bottom: 36px;
+        "
+      >
+        {{ product.description }}
+      </p>
+      {% endif %}
+
+      <!-- Color Selection -->
+      {% if colors and not product.is_sold_out %}
+      <div class="color-swatches">
+        <h4>Choisissez une couleur :</h4>
+        <div class="color-options" id="colorOptions">
+          {% for color in colors %}
+          <div
+            class="color-swatch"
+            data-color-id="{{ color.id }}"
+            data-color-name="{{ color.color_name }}"
+            data-stock="{{ color.stock_quantity }}"
+            data-price-addition="{{ color.additional_price }}"
+            style="background-color: {{ color.color_code|default:'#cccccc' }}; {% if color.stock_quantity == 0 %}opacity: 0.4; cursor: not-allowed;{% endif %}"
+          ></div>
+          {% endfor %}
+        </div>
+        <p
+          id="selectedColorText"
+          style="font-size: 12px; color: var(--text-light); margin-top: 8px"
+        ></p>
+      </div>
+      {% endif %}
+
+      <!-- Add to Cart Button -->
+      {% if product.is_sold_out %}
+      <button
+        class="btn-add-cart"
+        disabled
+        style="
+          max-width: 320px;
+          background: var(--cream-dark);
+          cursor: not-allowed;
+        "
+      >
+        <i class="fas fa-times-circle"></i> Épuisé
+      </button>
+      {% else %} {% if colors %}
+      <button
+        class="btn-add-cart"
+        id="addToCartBtn"
+        data-product-id="{{ product.id }}"
+        disabled
+        style="max-width: 320px; padding: 16px"
+      >
+        Choisissez une couleur
+      </button>
+      {% else %}
+      <button
+        class="btn-add-cart"
+        data-product-id="{{ product.id }}"
+        style="max-width: 320px; padding: 16px"
+      >
+        Ajouter au panier
+      </button>
+      {% endif %} {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %} {% block extra_js %}
+<script>
+  let selectedColorId = null;
+  let selectedColorName = null;
+
+  // Color selection logic
+  const colorSwatches = document.querySelectorAll(".color-swatch");
+  const addToCartBtn = document.getElementById("addToCartBtn");
+  const selectedColorText = document.getElementById("selectedColorText");
+
+  colorSwatches.forEach((swatch) => {
+    swatch.addEventListener("click", function () {
+      const stock = parseInt(this.dataset.stock);
+
+      // Check if out of stock
+      if (stock === 0) {
+        alert("Cette couleur est actuellement épuisée");
+        return;
+      }
+
+      // Remove selected class from all
+      colorSwatches.forEach((s) => s.classList.remove("selected"));
+
+      // Add selected class to clicked
+      this.classList.add("selected");
+
+      // Store selected color
+      selectedColorId = this.dataset.colorId;
+      selectedColorName = this.dataset.colorName;
+
+      // Update text
+      if (selectedColorText) {
+        selectedColorText.textContent = `Couleur sélectionnée : ${selectedColorName}`;
+      }
+
+      // Enable add to cart button
+      if (addToCartBtn) {
+        addToCartBtn.disabled = false;
+        addToCartBtn.textContent = "Ajouter au panier";
+      }
+    });
+  });
+
+  // Modified add to cart with color selection
+  if (addToCartBtn && addToCartBtn.dataset.productId) {
+    const originalClick = addToCartBtn.onclick;
+    addToCartBtn.addEventListener("click", async function () {
+      const productId = this.dataset.productId;
+
+      // If colors exist and none selected
+      if (colorSwatches.length > 0 && !selectedColorId) {
+        alert("Veuillez sélectionner une couleur");
+        return;
+      }
+
+      const originalText = this.textContent;
+      this.disabled = true;
+      this.textContent = "...";
+
+      try {
+        const formData = new FormData();
+        formData.append("quantity", 1);
+        if (selectedColorId) {
+          formData.append("color_id", selectedColorId);
+        }
+
+        const res = await fetch(`/cart/add/${productId}/`, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          this.textContent = "✓ Ajouté";
+          setTimeout(() => {
+            this.textContent = originalText;
+            this.disabled = false;
+          }, 1800);
+
+          // Update cart count
+          if (typeof updateCartCount === "function") {
+            updateCartCount(data.cart_count);
+          }
+        } else {
+          this.textContent = data.error || "Erreur";
+          setTimeout(() => {
+            this.textContent = originalText;
+            this.disabled = false;
+          }, 1800);
+        }
+      } catch (e) {
+        console.error(e);
+        this.textContent = "Erreur";
+        setTimeout(() => {
+          this.textContent = originalText;
+          this.disabled = false;
+        }, 1800);
+      }
+    });
+  }
+</script>
+{% endblock %}

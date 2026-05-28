@@ -1,0 +1,146 @@
+"""
+Django settings for core project.
+"""
+
+from pathlib import Path
+import os
+from decouple import config
+
+# ================================
+# BASE DIR
+# ================================
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# ================================
+# SECURITY
+# ================================
+SECRET_KEY = config('SECRET_KEY')
+DEBUG = config('DEBUG', default=False, cast=bool)
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost').split(',')
+
+# ================================
+# INSTALLED APPS
+# ================================
+INSTALLED_APPS = [
+    'jazzmin',
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+
+    'products',
+    'cart',
+    'orders',
+]
+
+# ================================
+# MIDDLEWARE
+# ================================
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+# ================================
+# URL CONFIG
+# ================================
+ROOT_URLCONF = 'core.urls'
+
+# ================================
+# TEMPLATES
+# ================================
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'core.wsgi.application'
+
+# ================================
+# DATABASE
+# ================================
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
+
+# ================================
+# PASSWORD VALIDATION
+# ================================
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+]
+
+# ================================
+# INTERNATIONALIZATION
+# ================================
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_TZ = True
+
+# ================================
+# STATIC & MEDIA FILES
+# ================================
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# ================================
+# ADMIN BRANDING
+# ================================
+ADMIN_SITE_HEADER = "Styly Admin"
+ADMIN_SITE_TITLE = "Styly"
+ADMIN_INDEX_TITLE = "Welcome to Styly Dashboard"
+
+# ================================
+# JAZZMIN SETTINGS
+# ================================
+JAZZMIN_SETTINGS = {
+    "site_title": "Styly Admin",
+    "site_header": "Styly",
+    "site_brand": "Styly",
+    "welcome_sign": "Bienvenue sur Styly Dashboard",
+    "copyright": "Styly 2025",
+    "search_model": ["products.Product", "orders.Order"],
+    "topmenu_links": [
+        {"name": "Voir le site", "url": "/", "new_window": True},
+    ],
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "icons": {
+        "products.Product": "fas fa-tshirt",
+        "products.Category": "fas fa-tags",
+        "orders.Order": "fas fa-bag-shopping",
+        "orders.OrderItem": "fas fa-list",
+        "auth.User": "fas fa-user",
+    },
+    "primary_color": "#48596B",
+}

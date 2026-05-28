@@ -1,0 +1,246 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Styly {% block title %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=999999" />
+    {% block extra_css %}{% endblock %}
+
+    <style>
+      /* =========================
+         PREMIUM FOOTER – STYLY
+      ========================= */
+      footer.footer {
+        background: linear-gradient(
+          180deg,
+          #f3eee8 0%,
+          #efeae4 60%,
+          #e6dfd6 100%
+        );
+        margin-top: 120px;
+        position: relative;
+      }
+
+      footer.footer::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          rgba(122, 144, 168, 0.35),
+          transparent
+        );
+      }
+
+      footer.footer .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 80px 48px 56px;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 64px;
+        box-sizing: border-box;
+      }
+
+      .footer-brand img {
+        margin-bottom: 18px;
+      }
+
+      .footer-brand p {
+        max-width: 320px;
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--text-mid);
+      }
+
+      footer.footer h6 {
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: var(--blue-dark);
+      }
+
+      .footer-links a {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 10px;
+        color: var(--text-mid);
+        transition: all 0.25s ease;
+      }
+
+      .footer-links a:hover {
+        color: var(--blue-dark);
+        transform: translateX(4px);
+      }
+
+      .footer-contact p {
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .footer-contact i {
+        margin-right: 10px;
+        color: var(--blue-mid);
+      }
+
+      .footer-bottom {
+        border-top: 1px solid rgba(122, 144, 168, 0.25);
+        padding: 22px 48px;
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--text-light);
+      }
+
+      @media (max-width: 900px) {
+        footer.footer .footer-container {
+          grid-template-columns: 1fr;
+          gap: 40px;
+          padding: 64px 32px 40px;
+        }
+        .footer-bottom {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <a href="{% url 'home' %}" class="nav-logo">
+          <img
+            src="{% static 'images/logo (3).png' %}"
+            alt="Styly"
+            class="nav-logo-img"
+            style="height: 28px; width: auto"
+          />
+        </a>
+
+        <div class="nav-links" id="navLinks">
+          <a href="{% url 'home' %}">Accueil</a>
+          <a href="{% url 'home' %}#products">Boutique</a>
+          <a href="#contact">Contact</a>
+        </div>
+
+        <div class="nav-right">
+          <a href="{% url 'cart_detail' %}" class="cart-icon">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="cart-count" id="cartCount"
+              >{{ cart_count|default:0 }}</span
+            >
+          </a>
+          <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}">
+          {{ message }}
+          <button class="message-close" onclick="this.parentElement.remove()">
+            ×
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contact">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <h3 class="footer-logo" style="margin: 0">
+            <img
+              src="{% static 'images/logo (3).png' %}"
+              alt="Styly"
+              style="
+                height: 36px;
+                width: auto;
+                display: block;
+                object-fit: contain;
+              "
+            />
+          </h3>
+          <p>Mode & élégance, livrées à votre porte.</p>
+        </div>
+
+        <div class="footer-links">
+          <h6>Navigation</h6>
+          <a href="{% url 'home' %}">Accueil</a>
+          <a href="{% url 'home' %}#products">Boutique</a>
+          <a href="{% url 'cart_detail' %}">Panier</a>
+        </div>
+
+        <div class="footer-contact">
+          <h6>Contact</h6>
+          <p>
+            <i class="fab fa-instagram"></i>
+            <a
+              href="https://www.instagram.com/styly_officiel_tn_/"
+              target="_blank"
+              style="color: rgba(255, 255, 255, 0.65)"
+              >@styly_officiel_tn</a
+            >
+          </p>
+          <p>
+            <i class="fab fa-tiktok"></i>
+            <a
+              href="https://www.tiktok.com/@styly_officiel_tn"
+              target="_blank"
+              style="color: rgba(255, 255, 255, 0.65)"
+              >@styly_officiel_tn</a
+            >
+          </p>
+          <p>
+            <i class="fab fa-facebook"></i>
+            <a
+              href="https://www.facebook.com/share/14bAn89FBEX/"
+              target="_blank"
+              style="color: rgba(255, 255, 255, 0.65)"
+              >Styly</a
+            >
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 Styly. Tous droits réservés.</p>
+        <p>Délivré par VERDANTIA.GRAPHIX</p>
+      </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
