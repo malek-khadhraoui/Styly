@@ -5,14 +5,15 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 django.setup()
 
-from django.contrib.auth import get_user_user_model
+# Look here: fixed the function name!
+from django.contrib.auth import get_user_model
 
-User = get_user_user_model()
+User = get_user_model()
 
 # Credentials you want for production admin access
-username = 'styly.admin'
+username = 'styly.admin'  
 email = 'hayfafatnassi0@gmail.com'
-password = 'Styly.Tunisia2026!' 
+password = 'Styly.Tunisia2026!'  
 
 if not User.objects.filter(username=username).exists():
     print(f"Creating superuser for {username}...")
