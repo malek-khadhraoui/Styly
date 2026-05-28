@@ -144,3 +144,20 @@ JAZZMIN_SETTINGS = {
     },
     "primary_color": "#48596B",
 }
+
+# ================================
+# LOGGING CONFIGURATION FOR PRODUCTION
+# ================================
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+}
