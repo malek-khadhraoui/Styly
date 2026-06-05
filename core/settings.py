@@ -4,6 +4,8 @@ Django settings for core project.
 
 from pathlib import Path
 import os
+import dj_database_url
+import cloudinary
 from decouple import config
 
 # ================================
@@ -15,8 +17,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 # ================================
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-fallback-key-change-this-in-prod')
-DEBUG = config('DEBUG', default=False, cast=bool)
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost').split(',') + ['styly.onrender.com']
+DEBUG = config('DEBUG', default=True, cast=bool)
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',') + ['styly.onrender.com']
 
 # ================================
 # INSTALLED APPS
@@ -35,20 +37,6 @@ INSTALLED_APPS = [
     'cart',
     'orders',
 ]
-
-
-# ================================
-# CLOUDINARY
-# ================================
-import cloudinary
-
-cloudinary.config(
-    cloud_name=config('CLOUDINARY_CLOUD_NAME'),
-    api_key=config('CLOUDINARY_API_KEY'),
-    api_secret=config('CLOUDINARY_API_SECRET'),
-)
-
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 # ================================
 # MIDDLEWARE
@@ -92,8 +80,6 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # ================================
 # DATABASE
 # ================================
-import dj_database_url
-
 DATABASES = {
     'default': dj_database_url.config(
         default=config('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}'),
@@ -120,15 +106,29 @@ USE_I18N = True
 USE_TZ = True
 
 # ================================
-# STATIC & MEDIA FILES
+# STATIC FILES
 # ================================
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
+# ================================
+# MEDIA / CLOUDINARY
+# ================================
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+CLOUDINARY_CLOUD_NAME = config('CLOUDINARY_CLOUD_NAME', default=None)
+
+if CLOUDINARY_CLOUD_NAME:
+    cloudinary.config(
+        cloud_name=CLOUDINARY_CLOUD_NAME,
+        api_key=config('CLOUDINARY_API_KEY'),
+        api_secret=config('CLOUDINARY_API_SECRET'),
+    )
+    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
 # ================================
 # ADMIN BRANDING
 # ================================
@@ -162,7 +162,7 @@ JAZZMIN_SETTINGS = {
 }
 
 # ================================
-# LOGGING CONFIGURATION FOR PRODUCTION
+# LOGGING
 # ================================
 LOGGING = {
     'version': 1,
