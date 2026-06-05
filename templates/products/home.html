@@ -67,6 +67,28 @@
 
 <!-- CLIENT SATISFACTION -->
 {% if carousel_images %}
+<div style="text-align: center; margin: 80px 0 20px">
+  <span
+    style="
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue-mid);
+      font-weight: 800;
+    "
+    >Témoignages</span
+  >
+  <h2
+    style="
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 300;
+      margin-top: 8px;
+    "
+  >
+    Avis clients
+  </h2>
+</div>
 <section class="carousel-section">
   <div class="carousel-track" id="carouselTrack">
     {% for slide in carousel_images %}
