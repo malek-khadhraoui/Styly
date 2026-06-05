@@ -152,7 +152,6 @@
 
       display.textContent = qty;
 
-      // enable/disable the minus button based on new qty
       if (qty <= 1) {
         decreaseBtn.style.opacity = "0.3";
         decreaseBtn.style.pointerEvents = "none";
@@ -168,6 +167,13 @@
 
       const badge = document.getElementById("cartCount");
       if (badge) badge.textContent = data.cart_count;
+    });
+  });
+
+  document.querySelectorAll(".cart-item-remove").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await fetch(`/cart/remove/${btn.dataset.key}/`);
+      location.reload();
     });
   });
 </script>
