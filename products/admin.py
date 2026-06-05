@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Product, Category, CarouselImage, Avis, BestSellerCarousel, ProductColor
+from .models import Product, Category, CarouselImage, Avis, BestSellerCarousel, ProductColor, ProductImage
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -13,14 +13,29 @@ class ProductColorInline(admin.TabularInline):
     fields = ['color_name', 'color_code', 'stock_quantity', 'additional_price', 'is_active']
     show_change_link = True
 
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 3
+    fields = ['image', 'order', 'image_preview']
+    readonly_fields = ['image_preview']
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="width:60px; height:60px; object-fit:cover; border-radius:8px;"/>',
+                obj.image.url
+            )
+        return "—"
+    image_preview.short_description = 'Preview'
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
         'image_preview',
-        'name', 
+        'name',
         'category',
-        'price', 
-        'is_sold_out', 
+        'price',
+        'is_sold_out',
         'is_active',
         'has_colors',
         'created_at'
@@ -30,7 +45,7 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ['name']
     prepopulated_fields = {'slug': ('name',)}
     readonly_fields = ['image_preview_large', 'created_at', 'updated_at']
-    inlines = [ProductColorInline]
+    inlines = [ProductColorInline, ProductImageInline]
 
     def has_colors(self, obj):
         return obj.colors.filter(is_active=True).exists()

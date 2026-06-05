@@ -1,5 +1,46 @@
 {% extends 'base.html' %} {% load static %} {% block title %}— {{ product.name
-}}{% endblock %} {% block content %}
+}}{% endblock %} {% block extra_css %}
+<style>
+  .gallery-main {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    background: var(--cream-dark);
+    position: relative;
+  }
+  .gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+  }
+  .gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .gallery-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: var(--transition);
+    flex-shrink: 0;
+  }
+  .gallery-thumb:hover,
+  .gallery-thumb.active {
+    border-color: var(--blue-dark);
+  }
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>
+{% endblock %} {% block content %}
 <section
   style="
     min-height: 100vh;
@@ -33,30 +74,50 @@
       align-items: start;
     "
   >
-    <!-- Image -->
-    <div
-      style="
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        aspect-ratio: 3/4;
-        background: var(--cream-dark);
-        position: relative;
-      "
-    >
-      {% if product.is_sold_out %}
-      <div class="sold-out-icon">
-        <i class="fas fa-times-circle"></i>
+    <!-- IMAGE GALLERY -->
+    <div>
+      <div class="gallery-main">
+        {% if product.is_sold_out %}
+        <div class="sold-out-icon"><i class="fas fa-times-circle"></i></div>
+        {% endif %} {% if product.image %}
+        <img
+          src="{{ product.image.url }}"
+          alt="{{ product.name }}"
+          id="mainImage"
+          style="{% if product.is_sold_out %}opacity: 0.7;{% endif %}"
+        />
+        {% endif %}
       </div>
-      {% endif %} {% if product.image %}
-      <img
-        src="{{ product.image.url }}"
-        alt="{{ product.name }}"
-        style="width: 100%; height: 100%; object-fit: cover; {% if product.is_sold_out %}opacity: 0.7;{% endif %}"
-      />
-      {% endif %}
+
+      <!-- THUMBNAILS — main image + extra images -->
+      {% with extra_images=product.images.all %} {% if extra_images %}
+      <div class="gallery-thumbs">
+        <!-- Main image thumb -->
+        {% if product.image %}
+        <div
+          class="gallery-thumb active"
+          onclick="switchImage(this, '{{ product.image.url }}')"
+        >
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+        </div>
+        {% endif %}
+        <!-- Extra images thumbs -->
+        {% for img in extra_images %}
+        <div
+          class="gallery-thumb"
+          onclick="switchImage(this, '{{ img.image.url }}')"
+        >
+          <img
+            src="{{ img.image.url }}"
+            alt="{{ product.name }} {{ forloop.counter }}"
+          />
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %}
     </div>
 
-    <!-- Info -->
+    <!-- INFO -->
     <div style="padding-top: 20px">
       {% if product.category %}
       <p
@@ -74,7 +135,7 @@
 
       <h1
         style="
-          font-family: var(--font-serif);
+          font-family: var(--font-display);
           font-size: clamp(28px, 4vw, 42px);
           font-weight: 400;
           color: var(--blue-dark);
@@ -136,7 +197,7 @@
       </div>
       {% endif %}
 
-      <!-- Add to Cart Button -->
+      <!-- Add to Cart -->
       {% if product.is_sold_out %}
       <button
         class="btn-add-cart"
@@ -173,10 +234,18 @@
 </section>
 {% endblock %} {% block extra_js %}
 <script>
+  // Gallery switcher
+  function switchImage(thumb, url) {
+    document.getElementById("mainImage").src = url;
+    document
+      .querySelectorAll(".gallery-thumb")
+      .forEach((t) => t.classList.remove("active"));
+    thumb.classList.add("active");
+  }
+
+  // Color selection
   let selectedColorId = null;
   let selectedColorName = null;
-
-  // Color selection logic
   const colorSwatches = document.querySelectorAll(".color-swatch");
   const addToCartBtn = document.getElementById("addToCartBtn");
   const selectedColorText = document.getElementById("selectedColorText");
@@ -184,29 +253,17 @@
   colorSwatches.forEach((swatch) => {
     swatch.addEventListener("click", function () {
       const stock = parseInt(this.dataset.stock);
-
-      // Check if out of stock
       if (stock === 0) {
         alert("Cette couleur est actuellement épuisée");
         return;
       }
-
-      // Remove selected class from all
       colorSwatches.forEach((s) => s.classList.remove("selected"));
-
-      // Add selected class to clicked
       this.classList.add("selected");
-
-      // Store selected color
       selectedColorId = this.dataset.colorId;
       selectedColorName = this.dataset.colorName;
-
-      // Update text
       if (selectedColorText) {
         selectedColorText.textContent = `Couleur sélectionnée : ${selectedColorName}`;
       }
-
-      // Enable add to cart button
       if (addToCartBtn) {
         addToCartBtn.disabled = false;
         addToCartBtn.textContent = "Ajouter au panier";
@@ -214,47 +271,34 @@
     });
   });
 
-  // Modified add to cart with color selection
+  // Add to cart
   if (addToCartBtn && addToCartBtn.dataset.productId) {
-    const originalClick = addToCartBtn.onclick;
     addToCartBtn.addEventListener("click", async function () {
       const productId = this.dataset.productId;
-
-      // If colors exist and none selected
       if (colorSwatches.length > 0 && !selectedColorId) {
         alert("Veuillez sélectionner une couleur");
         return;
       }
-
       const originalText = this.textContent;
       this.disabled = true;
       this.textContent = "...";
-
       try {
         const formData = new FormData();
         formData.append("quantity", 1);
-        if (selectedColorId) {
-          formData.append("color_id", selectedColorId);
-        }
-
+        if (selectedColorId) formData.append("color_id", selectedColorId);
         const res = await fetch(`/cart/add/${productId}/`, {
           method: "POST",
           body: formData,
         });
-
         const data = await res.json();
-
         if (res.ok && data.success) {
           this.textContent = "✓ Ajouté";
           setTimeout(() => {
             this.textContent = originalText;
             this.disabled = false;
           }, 1800);
-
-          // Update cart count
-          if (typeof updateCartCount === "function") {
+          if (typeof updateCartCount === "function")
             updateCartCount(data.cart_count);
-          }
         } else {
           this.textContent = data.error || "Erreur";
           setTimeout(() => {
